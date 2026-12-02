@@ -417,12 +417,7 @@ const HomePage: React.FC = () => {
               </View>
             </Pressable>
 
-            <Pressable
-  onPress={() => router.push("/products")}
-  style={styles.headerNavButton}
->
-  <Text style={styles.headerNavText}>Products</Text>
-</Pressable>
+    
           </View>
 
           {/* Search */}
