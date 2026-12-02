@@ -13,7 +13,7 @@ import {
   serverTimestamp,
 } from "firebase/firestore";
 
-import { auth, db } from "../firebase/config";
+import { auth, db } from "../firebase/config.native";
 
 export interface User {
   uid: string;

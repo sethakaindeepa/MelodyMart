@@ -1,6 +1,7 @@
 
-import HomePage from "../components/HomePage";
+import React from "react";
+import { Redirect } from "expo-router";
 
 export default function Index() {
-  return <HomePage />;
+  return <Redirect href="/register" />;
 }
