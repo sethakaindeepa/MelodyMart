@@ -1,6 +1,13 @@
 
 import React, { useMemo, useState } from "react";
 import {
+  launchImageLibraryAsync,
+  requestMediaLibraryPermissionsAsync,
+  type ImagePickerAsset,
+} from "expo-image-picker";
+
+import { uploadProductImage } from "../services/imageService";
+import {
   View,
   Text,
   TextInput,
@@ -131,6 +138,9 @@ const ProductsPage: React.FC<ProductsPageProps> = ({
 
   const [busy, setBusy] = useState(false);
 
+  const [selectedImage, setSelectedImage] =
+  useState<ImagePickerAsset | null>(null);
+
   const [errors, setErrors] = useState<
     Partial<Record<keyof ProductFormValues, string>>
   >({});
@@ -213,9 +223,39 @@ const ProductsPage: React.FC<ProductsPageProps> = ({
     }));
   };
 
+  const pickProductImage = async () => {
+  try {
+    const permission =
+      await requestMediaLibraryPermissionsAsync();
+
+    if (!permission.granted) {
+      Alert.alert(
+        "Permission Required",
+        "Please allow gallery access to select a product image."
+      );
+      return;
+    }
+
+    const result = await launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 0.8,
+    });
+
+    if (!result.canceled && result.assets.length > 0) {
+      setSelectedImage(result.assets[0]);
+    }
+  } catch (error) {
+    console.error("Image picker error:", error);
+    Alert.alert("Error", "Unable to select an image.");
+  }
+};
+
   const openCreateModal = () => {
     setSelectedProduct(null);
     setFormValues(EMPTY_FORM);
+    setSelectedImage(null);
     setErrors({});
     setModalMode("create");
   };
@@ -288,9 +328,21 @@ const ProductsPage: React.FC<ProductsPageProps> = ({
      Create / Update Product
   ----------------------------------------------------- */
 
-  const saveProduct = async () => {
-    if (!validateForm()) return;
+  
+const saveProduct = async () => {
+  if (!validateForm()) return;
 
+  try {
+    setBusy(true);
+
+    // Upload a newly selected image to Supabase
+    let imageUrl = formValues.imageUrl.trim() || undefined;
+
+    if (selectedImage) {
+      imageUrl = await uploadProductImage(selectedImage);
+    }
+
+    // Prepare product information for Firestore
     const productData: NewProduct = {
       name: formValues.name.trim(),
       description: formValues.description.trim(),
@@ -299,73 +351,62 @@ const ProductsPage: React.FC<ProductsPageProps> = ({
       oldPrice: formValues.oldPrice.trim()
         ? Number(formValues.oldPrice)
         : undefined,
-      imageUrl: formValues.imageUrl.trim() || undefined,
+      imageUrl,
       inStock: formValues.inStock,
     };
 
-    try {
-      setBusy(true);
+    if (modalMode === "create") {
+      const createdProduct = await onCreate?.(productData);
 
-      if (modalMode === "create") {
-        const createdProduct = await onCreate?.(productData);
+      const newProduct: Product = createdProduct ?? {
+        id: Date.now().toString(),
+        ...productData,
+      };
 
-        const newProduct: Product =
-          createdProduct ?? {
-            id: Date.now().toString(),
-            ...productData,
-          };
+      setProducts((previous) => [
+        newProduct,
+        ...previous,
+      ]);
 
-        setProducts((previous) => [
-          newProduct,
-          ...previous,
-        ]);
-
-        Alert.alert(
-          "Success",
-          "Product added successfully."
-        );
-      } else if (
-        modalMode === "edit" &&
-        selectedProduct
-      ) {
-        const updatedProduct = await onUpdate?.(
-          selectedProduct.id,
-          productData
-        );
-
-        setProducts((previous) =>
-          previous.map((product) =>
-            product.id === selectedProduct.id
-              ? {
-                  ...product,
-                  ...productData,
-                  ...(updatedProduct ?? {}),
-                }
-              : product
-          )
-        );
-
-        Alert.alert(
-          "Success",
-          "Product updated successfully."
-        );
-      }
-
-      setModalMode(null);
-      setSelectedProduct(null);
-      setFormValues(EMPTY_FORM);
-      setErrors({});
-    } catch (error) {
-      console.error("Product save error:", error);
-
-      Alert.alert(
-        "Error",
-        "Unable to save the product. Please try again."
+      Alert.alert("Success", "Product added successfully.");
+    } else if (modalMode === "edit" && selectedProduct) {
+      const updatedProduct = await onUpdate?.(
+        selectedProduct.id,
+        productData
       );
-    } finally {
-      setBusy(false);
+
+      setProducts((previous) =>
+        previous.map((product) =>
+          product.id === selectedProduct.id
+            ? {
+                ...product,
+                ...productData,
+                ...(updatedProduct ?? {}),
+              }
+            : product
+        )
+      );
+
+      Alert.alert("Success", "Product updated successfully.");
     }
-  };
+
+    setModalMode(null);
+    setSelectedProduct(null);
+    setFormValues(EMPTY_FORM);
+    setSelectedImage(null);
+    setErrors({});
+  } catch (error) {
+    console.error("Product save error:", error);
+
+    Alert.alert(
+      "Error",
+      "Unable to save the product. Please check your image upload and try again."
+    );
+  } finally {
+    setBusy(false);
+  }
+};
+
 
   /* -----------------------------------------------------
      Delete Product
@@ -859,10 +900,39 @@ const ProductsPage: React.FC<ProductsPageProps> = ({
                 "numeric"
               )}
 
-              {renderInput(
-                "imageUrl",
-                "Product Image URL"
-              )}
+              {/* Product Image Upload */}
+
+<View style={styles.inputGroup}>
+  <Text style={styles.inputLabel}>
+    Product Image
+  </Text>
+
+  <Pressable
+    style={styles.imageUploadButton}
+    onPress={pickProductImage}
+    disabled={busy}
+  >
+    <Text style={styles.imageUploadText}>
+      {selectedImage || formValues.imageUrl
+        ? "Change Product Image"
+        : "Choose Image from Gallery"}
+    </Text>
+  </Pressable>
+
+  {(selectedImage || formValues.imageUrl) && (
+    <Image
+      source={{
+        uri: selectedImage?.uri || formValues.imageUrl,
+      }}
+      style={styles.imagePreview}
+      resizeMode="cover"
+    />
+  )}
+
+  <Text style={styles.imageUploadHint}>
+    Select a product image from your phone gallery.
+  </Text>
+</View>
 
               {/* Description */}
 
@@ -1663,4 +1733,34 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     marginTop: 18,
   },
+
+  imageUploadButton: {
+  backgroundColor: "#E0F2FE",
+  borderWidth: 1,
+  borderColor: "#0284C7",
+  borderStyle: "dashed",
+  paddingVertical: 15,
+  borderRadius: 10,
+  alignItems: "center",
+},
+
+imageUploadText: {
+  color: "#0369A1",
+  fontWeight: "bold",
+  fontSize: 14,
+},
+
+imagePreview: {
+  width: "100%",
+  height: 180,
+  borderRadius: 10,
+  marginTop: 12,
+  backgroundColor: "#EAF2FA",
+},
+
+imageUploadHint: {
+  color: "#64748B",
+  fontSize: 12,
+  marginTop: 7,
+}
 });

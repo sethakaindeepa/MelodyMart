@@ -123,7 +123,7 @@ export default function Admin() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* Header */}
+       
         <View style={styles.header}>
           <View style={styles.brandContainer}>
             <View style={styles.logo}>
@@ -144,7 +144,7 @@ export default function Admin() {
           </TouchableOpacity>
         </View>
 
-        {/* Welcome */}
+        
         <View style={styles.welcomeSection}>
           <Text style={styles.welcomeText}>Welcome Back!</Text>
           <Text style={styles.adminName}>MelodyMart Admin 👋</Text>
@@ -153,7 +153,7 @@ export default function Admin() {
           </Text>
         </View>
 
-        {/* Dashboard Statistics */}
+        
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Overview</Text>
           <Text style={styles.sectionSubtitle}>Store statistics</Text>
@@ -181,7 +181,7 @@ export default function Admin() {
           })}
         </View>
 
-        {/* Quick Action */}
+        
         <TouchableOpacity
           style={styles.addProductButton}
           activeOpacity={0.85}
@@ -201,7 +201,7 @@ export default function Admin() {
           <ChevronRight size={22} color="#FFFFFF" />
         </TouchableOpacity>
 
-        {/* Management */}
+        
         <View style={styles.managementHeader}>
           <Text style={styles.sectionTitle}>Store Management</Text>
           <Text style={styles.sectionSubtitle}>
@@ -244,7 +244,7 @@ export default function Admin() {
           })}
         </View>
 
-        {/* Footer */}
+        
         <View style={styles.footer}>
           <Text style={styles.footerBrand}>MelodyMart</Text>
           <Text style={styles.footerText}>
