@@ -794,7 +794,7 @@ const HomePage: React.FC = () => {
           
           <Pressable
            style={styles.heroButton}
-           onPress={() => router.push("/products")}
+           onPress={() => router.push("/customer-products")}
            >
            <Text style={styles.heroButtonText}>
             Explore Products
