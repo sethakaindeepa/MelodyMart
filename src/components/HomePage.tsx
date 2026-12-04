@@ -1,5 +1,5 @@
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -7,12 +7,16 @@ import {
   ScrollView,
   Image,
   Pressable,
+  TouchableOpacity,
+  ActivityIndicator,
   StyleSheet,
   Alert,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
-import { router } from "expo-router";
-
+import { LogOut } from "lucide-react-native";
+import { useRouter } from "expo-router";
+import { logoutUser } from "../services/authService";
+import { getProducts } from "../services/productService";
 
 export type Category =
   | "Guitars"
@@ -181,6 +185,8 @@ interface ProductCardProps {
   onAddToCart: () => void;
 }
 
+
+
 const ProductCard: React.FC<ProductCardProps> = ({
   product,
   isWishlisted,
@@ -288,6 +294,10 @@ const HomePage: React.FC = () => {
   const [maxPrice, setMaxPrice] = useState<number | null>(null);
   const [slide, setSlide] = useState(0);
 
+ 
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [productError, setProductError] = useState("");
 
   const mainScrollRef =
     useRef<React.ElementRef<typeof ScrollView>>(null);
@@ -296,12 +306,62 @@ const HomePage: React.FC = () => {
 
   const currentSlide = SLIDES[slide];
 
+  const router = useRouter();
+
   
+  const loadProducts = async () => {
+    try {
+      setLoading(true);
+      setProductError("");
+
+      const firebaseProducts = await getProducts();
+      setProducts(firebaseProducts);
+    } catch (error) {
+      console.error("Failed to load Firebase products:", error);
+      setProductError("Unable to load products. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadProducts();
+  }, []);
+
+const handleLogout = () => {
+  Alert.alert(
+    "Logout",
+    "Are you sure you want to logout?",
+    [
+      {
+        text: "Cancel",
+        style: "cancel",
+      },
+      {
+        text: "Logout",
+        style: "destructive",
+        onPress: async () => {
+          try {
+            await logoutUser();
+            router.replace("/login");
+          } catch (error) {
+            console.error("Logout error:", error);
+
+            Alert.alert(
+              "Error",
+              "Unable to logout. Please try again."
+            );
+          }
+        },
+      },
+    ]
+  );
+};
 
   const filteredProducts = useMemo(() => {
     const query = search.trim().toLowerCase();
 
-    return SAMPLE_PRODUCTS.filter((product) => {
+    return products.filter((product) => {
       const matchesCategory =
         activeCategory === "All" ||
         product.category === activeCategory;
@@ -319,11 +379,10 @@ const HomePage: React.FC = () => {
         matchesSearch
       );
     });
-  }, [search, activeCategory, maxPrice]);
+  }, [products, search, activeCategory, maxPrice]);
 
-  const newArrivals = SAMPLE_PRODUCTS.filter(
-    (product) => product.badge === "New"
-  );
+  
+  const newArrivals = products.slice(0, 5);
 
  
 
@@ -380,6 +439,38 @@ const HomePage: React.FC = () => {
 
  
 
+  if (loading) {
+    return (
+      <View style={styles.dataStateContainer}>
+        <StatusBar style="dark" />
+        <ActivityIndicator size="large" color="#2376C9" />
+        <Text style={styles.dataStateText}>
+          Loading musical instruments...
+        </Text>
+      </View>
+    );
+  }
+
+  if (productError) {
+    return (
+      <View style={styles.dataStateContainer}>
+        <StatusBar style="dark" />
+        <Text style={styles.dataErrorTitle}>
+          Products could not be loaded
+        </Text>
+        <Text style={styles.dataStateText}>
+          {productError}
+        </Text>
+        <Pressable
+          style={styles.retryButton}
+          onPress={loadProducts}
+        >
+          <Text style={styles.retryButtonText}>Try Again</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.screen}>
       <StatusBar style="light" />
@@ -392,59 +483,67 @@ const HomePage: React.FC = () => {
         
 
         <View style={styles.header}>
-          <View style={styles.headerTop}>
-            <View>
-              <Text style={styles.logo}>♫ MelodyMart</Text>
-              <Text style={styles.logoSubtitle}>
-                Music for every musician
-              </Text>
-            </View>
+  <View style={styles.headerTop}>
+    <View>
+      <Text style={styles.logo}>🎵 MelodyMart</Text>
 
-            <Pressable
-              style={styles.cartButton}
-              onPress={() =>
-                Alert.alert(
-                  "Shopping Cart",
-                  `You have ${cartCount} item(s) in your cart.`
-                )
-              }
-            >
-              <Text style={styles.cartIcon}>🛒</Text>
-              <View style={styles.cartCount}>
-                <Text style={styles.cartCountText}>
-                  {cartCount}
-                </Text>
-              </View>
-            </Pressable>
+      <Text style={styles.logoSubtitle}>
+        Discover your perfect sound
+      </Text>
+    </View>
 
-    
-          </View>
+    <View style={styles.headerActions}>
+     <TouchableOpacity
+            style={styles.logoutButton}
+            onPress={handleLogout}
+          >
+            <LogOut size={19} color="#D9534F" />
+          </TouchableOpacity>
 
-          {/* Search */}
+      <Pressable
+        style={styles.cartButton}
+        onPress={() =>
+          Alert.alert(
+            "Shopping Cart",
+            `You have ${cartCount} item(s) in your cart.`
+          )
+        }
+      >
+        <Text style={styles.cartIcon}>🛒</Text>
 
-          <View style={styles.searchContainer}>
-            <Text style={styles.searchIcon}>🔍</Text>
-
-            <TextInput
-              style={styles.searchInput}
-              placeholder="Search instruments..."
-              placeholderTextColor="#8793A5"
-              value={search}
-              onChangeText={(value) => {
-                setSearch(value);
-                setActiveCategory("All");
-                setMaxPrice(null);
-              }}
-              returnKeyType="search"
-            />
-
-            {search.length > 0 && (
-              <Pressable onPress={() => setSearch("")}>
-                <Text style={styles.clearSearch}>✕</Text>
-              </Pressable>
-            )}
-          </View>
+        <View style={styles.cartCount}>
+          <Text style={styles.cartCountText}>
+            {cartCount}
+          </Text>
         </View>
+      </Pressable>
+    </View>
+  </View>
+
+  
+  <View style={styles.searchContainer}>
+    <Text style={styles.searchIcon}>🔍</Text>
+
+    <TextInput
+      style={styles.searchInput}
+      placeholder="Search instruments..."
+      placeholderTextColor="#8793A5"
+      value={search}
+      onChangeText={(value) => {
+        setSearch(value);
+        setActiveCategory("All");
+        setMaxPrice(null);
+      }}
+      returnKeyType="search"
+    />
+
+    {search.length > 0 && (
+      <Pressable onPress={() => setSearch("")}>
+        <Text style={styles.clearSearch}>✕</Text>
+      </Pressable>
+    )}
+  </View>
+</View>
 
     
 
@@ -878,6 +977,12 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     marginBottom: 18,
+  },
+  
+  headerActions: {
+  flexDirection: "row",
+  alignItems: "center",
+  gap: 8,
   },
 
   logo: {
@@ -1521,4 +1626,50 @@ headerNavText: {
     textAlign: "center",
     marginTop: 25,
   },
+
+  logoutButton: {
+    width: 43,
+    height: 43,
+    borderRadius: 13,
+    backgroundColor: "#FFFFFF",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  dataStateContainer: {
+    flex: 1,
+    backgroundColor: "#FFFFFF",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
+  },
+
+  dataStateText: {
+    color: "#64748B",
+    fontSize: 14,
+    textAlign: "center",
+    marginTop: 12,
+  },
+
+  dataErrorTitle: {
+    color: "#14284D",
+    fontSize: 18,
+    fontWeight: "800",
+    textAlign: "center",
+  },
+
+  retryButton: {
+    backgroundColor: "#14284D",
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 10,
+    marginTop: 18,
+  },
+
+  retryButtonText: {
+    color: "#FFFFFF",
+    fontSize: 13,
+    fontWeight: "800",
+  },
+
 });
