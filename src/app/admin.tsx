@@ -24,6 +24,7 @@ import {
   ChevronRight,
 } from "lucide-react-native";
 
+
 export default function Admin() {
   const router = useRouter();
 
@@ -182,24 +183,7 @@ export default function Admin() {
         </View>
 
         
-        <TouchableOpacity
-          style={styles.addProductButton}
-          activeOpacity={0.85}
-          onPress={() => router.push("/admin/products")}
-        >
-          <View style={styles.addIconContainer}>
-            <Plus size={24} color="#2376C9" />
-          </View>
-
-          <View style={styles.addProductTextContainer}>
-            <Text style={styles.addProductTitle}>Add New Product</Text>
-            <Text style={styles.addProductDescription}>
-              Add a new musical instrument to your store.
-            </Text>
-          </View>
-
-          <ChevronRight size={22} color="#FFFFFF" />
-        </TouchableOpacity>
+       
 
         
         <View style={styles.managementHeader}>
