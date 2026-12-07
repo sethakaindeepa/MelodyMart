@@ -1,10 +1,16 @@
+
 import { Stack } from "expo-router";
+import { CartProvider } from "../context/CartContext";
 
 export default function RootLayout() {
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <CartProvider>
+      <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="index" />
-      <Stack.Screen name="storage-test" />
-    </Stack>
+        <Stack.Screen name="storage-test" />
+      </Stack>
+       
+      
+    </CartProvider>
   );
 }

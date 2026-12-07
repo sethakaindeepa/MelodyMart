@@ -17,6 +17,7 @@ import { LogOut } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { logoutUser } from "../services/authService";
 import { getProducts } from "../services/productService";
+import { useCart } from "../context/CartContext";
 
 export type Category =
   | "Guitars"
@@ -222,7 +223,6 @@ const HomePage: React.FC = () => {
   const [activeCategory, setActiveCategory] =
     useState<Category | "All">("All");
 
-  const [cartCount, setCartCount] = useState(0);
   const [wishlist, setWishlist] = useState<Set<string>>(
     new Set()
   );
@@ -243,6 +243,7 @@ const HomePage: React.FC = () => {
   const currentSlide = SLIDES[slide];
 
   const router = useRouter();
+  const { cartCount, addToCart } = useCart();
 
   
   const loadProducts = async () => {
@@ -356,9 +357,10 @@ const handleLogout = () => {
     });
   };
 
-  const addToCart = (product: Product) => {
-    setCartCount((previous) => previous + 1);
+  const handleAddToCart = (product: Product) => {
+    if (!product.inStock) return;
 
+    addToCart(product);
     Alert.alert(
       "Added to Cart",
       `${product.name} has been added to your cart.`
@@ -436,14 +438,18 @@ const handleLogout = () => {
             <LogOut size={19} color="#D9534F" />
           </TouchableOpacity>
 
+          <Pressable
+            style={styles.ordersButton}
+           onPress={() => router.push("/my-orders")}
+          >
+        <Text style={styles.ordersButtonText}>
+           📦 Orders
+        </Text>
+        </Pressable>
+
       <Pressable
         style={styles.cartButton}
-        onPress={() =>
-          Alert.alert(
-            "Shopping Cart",
-            `You have ${cartCount} item(s) in your cart.`
-          )
-        }
+        onPress={() => router.push("/cart")}
       >
         <Text style={styles.cartIcon}>🛒</Text>
 
@@ -686,7 +692,7 @@ const handleLogout = () => {
                 onWishlist={() =>
                   toggleWishlist(product.id)
                 }
-                onAddToCart={() => addToCart(product)}
+                onAddToCart={() => handleAddToCart(product)}
               />
             ))}
           </ScrollView>
@@ -787,7 +793,7 @@ const handleLogout = () => {
                   onWishlist={() =>
                     toggleWishlist(product.id)
                   }
-                  onAddToCart={() => addToCart(product)}
+                  onAddToCart={() => handleAddToCart(product)}
                 />
               ))}
             </View>
@@ -960,6 +966,19 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "bold",
   },
+
+  ordersButton: {
+  backgroundColor: "#E3EEFF",
+  paddingVertical: 9,
+  paddingHorizontal: 10,
+  borderRadius: 8,
+},
+
+ordersButtonText: {
+  color: "#14284D",
+  fontSize: 12,
+  fontWeight: "700",
+},
 
   searchContainer: {
     flexDirection: "row",
