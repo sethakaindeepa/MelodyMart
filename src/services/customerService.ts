@@ -14,8 +14,25 @@ export interface Customer {
   name: string;
   email: string;
   role: "CUSTOMER";
-  createdAt?: Timestamp;
+  createdAt?: Timestamp | string | Date;
 }
+
+
+const getDateMillis = (value?: Timestamp | string | Date): number => {
+  if (!value) return 0;
+
+  if (value instanceof Timestamp) {
+    return value.toMillis();
+  }
+
+  if (value instanceof Date) {
+    return value.getTime();
+  }
+
+  const date = new Date(value);
+
+  return Number.isNaN(date.getTime()) ? 0 : date.getTime();
+};
 
 export const getCustomers = async (): Promise<Customer[]> => {
   try {
@@ -41,8 +58,7 @@ export const getCustomers = async (): Promise<Customer[]> => {
     
     customers.sort(
       (a, b) =>
-        (b.createdAt?.toMillis() ?? 0) -
-        (a.createdAt?.toMillis() ?? 0)
+        getDateMillis(b.createdAt) - getDateMillis(a.createdAt)
     );
 
     return customers;

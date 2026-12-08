@@ -57,10 +57,24 @@ export default function AdminCustomersScreen() {
   }, [customers, search]);
 
   const formatDate = (timestamp?: Customer["createdAt"]) => {
-    if (!timestamp) return "Date unavailable";
+  if (!timestamp) return "Date unavailable";
 
-    return timestamp.toDate().toLocaleDateString();
-  };
+  let date: Date;
+
+  if (timestamp instanceof Date) {
+    date = timestamp;
+  } else if (typeof timestamp === "string") {
+    date = new Date(timestamp);
+  } else {
+    date = timestamp.toDate();
+  }
+
+  if (Number.isNaN(date.getTime())) {
+    return "Date unavailable";
+  }
+
+  return date.toLocaleDateString("en-LK");
+};
 
   const handleRefresh = () => {
     setRefreshing(true);

@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useCallback, useState } from "react";
 import {
   View,
   Text,
@@ -9,8 +9,12 @@ import {
   StatusBar,
   Alert,
 } from "react-native";
-import { useRouter } from "expo-router";
+import { useRouter, useFocusEffect } from "expo-router";
 import { logoutUser } from "../services/authService";
+import {getDashboardStats,type DashboardStats,} from "../services/dashboardService";
+  
+  
+
 import {
   Package,
   ShoppingBag,
@@ -27,6 +31,50 @@ import {
 
 export default function Admin() {
   const router = useRouter();
+
+  const [stats, setStats] = useState<DashboardStats>({
+  totalProducts: 0,
+  totalOrders: 0,
+  totalCustomers: 0,
+  totalRevenue: 0,
+});
+
+const [statsLoading, setStatsLoading] = useState(true);
+
+useFocusEffect(
+  useCallback(() => {
+    let isActive = true;
+
+    const loadStats = async () => {
+      try {
+        const data = await getDashboardStats();
+
+        if (isActive) {
+          setStats(data);
+        }
+      } catch (error) {
+        console.error("Dashboard statistics error:", error);
+
+        if (isActive) {
+          Alert.alert(
+            "Error",
+            "Unable to load store statistics."
+          );
+        }
+      } finally {
+        if (isActive) {
+          setStatsLoading(false);
+        }
+      }
+    };
+
+    loadStats();
+
+    return () => {
+      isActive = false;
+    };
+  }, [])
+);
 
   const handleLogout = () => {
     Alert.alert(
@@ -51,35 +99,38 @@ export default function Admin() {
   };
 
   const dashboardStats = [
-    {
-      title: "Total Products",
-      value: "0",
-      icon: Package,
-      color: "#2376C9",
-      background: "#E5F2FF",
-    },
-    {
-      title: "Total Orders",
-      value: "0",
-      icon: ShoppingBag,
-      color: "#159B82",
-      background: "#E2F7F1",
-    },
-    {
-      title: "Customers",
-      value: "0",
-      icon: Users,
-      color: "#9564C7",
-      background: "#F0E8FA",
-    },
-    {
-      title: "Total Revenue",
-      value: "Rs. 0",
-      icon: TrendingUp,
-      color: "#E69A32",
-      background: "#FFF3DF",
-    },
-  ];
+  {
+    title: "Total Products",
+    value: statsLoading ? "..." : String(stats.totalProducts),
+    icon: Package,
+    color: "#2376C9",
+    background: "#E5F2FF",
+  },
+  {
+    title: "Total Orders",
+    value: statsLoading ? "..." : String(stats.totalOrders),
+    icon: ShoppingBag,
+    color: "#159B82",
+    background: "#E2F7F1",
+  },
+  {
+    title: "Customers",
+    value: statsLoading ? "..." : String(stats.totalCustomers),
+    icon: Users,
+    color: "#9564C7",
+    background: "#F0E8FA",
+  },
+  {
+    title: "Total Revenue",
+    value: statsLoading
+      ? "..."
+      : `Rs. ${stats.totalRevenue.toLocaleString("en-LK")}`,
+    icon: TrendingUp,
+    color: "#E69A32",
+    background: "#FFF3DF",
+  },
+];
+
 
   const managementItems = [
     {
