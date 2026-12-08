@@ -7,10 +7,19 @@ import {
   query,
   where,
   orderBy,
+  doc,
+  updateDoc,
 } from "firebase/firestore";
 
 import { auth, db } from "../firebase/config.native";
 import type { CartItem } from "../context/CartContext";
+
+export type OrderStatus =
+  | "PENDING"
+  | "PROCESSING"
+  | "SHIPPED"
+  | "DELIVERED"
+  | "CANCELLED";
 
 interface CreateOrderData {
   customerName: string;
@@ -88,4 +97,30 @@ export const getCustomerOrders = async () => {
     id: document.id,
     ...document.data(),
   }));
+};
+
+
+export const getAllOrders = async () => {
+  const ordersQuery = query(
+    collection(db, "orders"),
+    orderBy("createdAt", "desc")
+  );
+
+  const snapshot = await getDocs(ordersQuery);
+
+  return snapshot.docs.map((document) => ({
+    id: document.id,
+    ...document.data(),
+  }));
+};
+
+
+export const updateOrderStatus = async (
+  orderId: string,
+  status: OrderStatus
+) => {
+  await updateDoc(doc(db, "orders", orderId), {
+    status,
+    updatedAt: serverTimestamp(),
+  });
 };

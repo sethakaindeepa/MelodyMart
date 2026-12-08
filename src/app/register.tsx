@@ -100,7 +100,7 @@ export default function Register() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {/* Brand */}
+        
         <View style={styles.header}>
           <View style={styles.logoCircle}>
             <Text style={styles.logoIcon}>♫</Text>
@@ -112,14 +112,14 @@ export default function Register() {
           </Text>
         </View>
 
-        {/* Registration Card */}
+        
         <View style={styles.card}>
           <Text style={styles.title}>Create Account</Text>
           <Text style={styles.subtitle}>
             Join MelodyMart and explore your musical journey.
           </Text>
 
-          {/* Full Name */}
+          
           <Text style={styles.label}>Full Name</Text>
           <TextInput
             style={styles.input}
@@ -131,7 +131,7 @@ export default function Register() {
             editable={!loading}
           />
 
-          {/* Email */}
+          
           <Text style={styles.label}>Email Address</Text>
           <TextInput
             style={styles.input}
@@ -145,7 +145,7 @@ export default function Register() {
             editable={!loading}
           />
 
-          {/* Password */}
+          
           <Text style={styles.label}>Password</Text>
           <View style={styles.passwordContainer}>
             <TextInput
@@ -169,7 +169,7 @@ export default function Register() {
             </TouchableOpacity>
           </View>
 
-          {/* Confirm Password */}
+          
           <Text style={styles.label}>Confirm Password</Text>
           <View style={styles.passwordContainer}>
             <TextInput
@@ -195,7 +195,7 @@ export default function Register() {
             </TouchableOpacity>
           </View>
 
-          {/* Register Button */}
+          
           <TouchableOpacity
             style={[
               styles.registerButton,
@@ -214,7 +214,7 @@ export default function Register() {
             )}
           </TouchableOpacity>
 
-          {/* Login Link */}
+          
           <View style={styles.loginContainer}>
             <Text style={styles.loginText}>
               Already have an account?{" "}
@@ -228,7 +228,7 @@ export default function Register() {
           </View>
         </View>
 
-        {/* Footer */}
+       
         <Text style={styles.footerText}>
           Discover your sound. Find your instrument.
         </Text>

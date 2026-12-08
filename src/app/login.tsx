@@ -77,7 +77,7 @@ export default function Login() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {/* Brand Header */}
+        
         <View style={styles.header}>
           <View style={styles.logoCircle}>
             <Text style={styles.logoIcon}>♫</Text>
@@ -90,7 +90,7 @@ export default function Login() {
           </Text>
         </View>
 
-        {/* Login Card */}
+        
         <View style={styles.card}>
           <Text style={styles.title}>Welcome Back!</Text>
 
@@ -98,7 +98,7 @@ export default function Login() {
             Sign in to continue your musical journey.
           </Text>
 
-          {/* Email */}
+          
           <Text style={styles.label}>Email Address</Text>
 
           <TextInput
@@ -113,7 +113,7 @@ export default function Login() {
             editable={!loading}
           />
 
-          {/* Password */}
+          
           <Text style={styles.label}>Password</Text>
 
           <View style={styles.passwordContainer}>
@@ -138,7 +138,7 @@ export default function Login() {
             </TouchableOpacity>
           </View>
 
-          {/* Login Button */}
+          
           <TouchableOpacity
             style={[
               styles.loginButton,
@@ -155,7 +155,7 @@ export default function Login() {
             )}
           </TouchableOpacity>
 
-          {/* Register Link */}
+          
           <View style={styles.registerContainer}>
             <Text style={styles.registerText}>
               Don't have an account?{" "}
@@ -169,7 +169,7 @@ export default function Login() {
           </View>
         </View>
 
-        {/* Footer */}
+        
         <Text style={styles.footerText}>
           Discover your sound. Find your instrument.
         </Text>

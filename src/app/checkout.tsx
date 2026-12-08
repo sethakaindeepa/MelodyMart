@@ -84,7 +84,7 @@ export default function CheckoutScreen() {
         [
           {
             text: "Continue Shopping",
-            onPress: () => router.replace("/homepage"),
+            onPress: () => router.replace("/customer-products"),
           },
         ]
       );
@@ -106,7 +106,7 @@ export default function CheckoutScreen() {
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
     >
-      {/* Header */}
+      
       <View style={styles.header}>
         <Pressable onPress={() => router.back()}>
           <Text style={styles.backText}>← Back to Cart</Text>
@@ -118,7 +118,7 @@ export default function CheckoutScreen() {
         </Text>
       </View>
 
-      {/* Customer Details */}
+     
       <View style={styles.card}>
         <Text style={styles.sectionTitle}>
           Delivery Information
@@ -157,7 +157,7 @@ export default function CheckoutScreen() {
         />
       </View>
 
-      {/* Payment Method */}
+      
       <View style={styles.card}>
         <Text style={styles.sectionTitle}>
           Payment Method
@@ -179,7 +179,7 @@ export default function CheckoutScreen() {
         </View>
       </View>
 
-      {/* Order Summary */}
+      
       <View style={styles.card}>
         <Text style={styles.sectionTitle}>
           Order Summary
@@ -228,7 +228,7 @@ export default function CheckoutScreen() {
         </View>
       </View>
 
-      {/* Place Order */}
+      
       <Pressable
         style={[
           styles.placeOrderButton,

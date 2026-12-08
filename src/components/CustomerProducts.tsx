@@ -17,6 +17,9 @@ import {
   type FirebaseProduct,
 } from "../services/productService";
 
+import { useRouter } from "expo-router";
+import { useCart } from "../context/CartContext";
+
 type Category =
   | "All"
   | "Guitars"
@@ -42,14 +45,18 @@ export default function CustomerProducts() {
   const [searchText, setSearchText] = useState("");
   const [selectedCategory, setSelectedCategory] =
     useState<Category>("All");
+  const router = useRouter();
 
+  const { addToCart, cartCount } = useCart();
+
+ 
   const loadProducts = async () => {
     try {
       setLoading(true);
 
       const firebaseProducts = await getProducts();
 
-      // Only show active products to customers
+      
       const activeProducts = firebaseProducts.filter(
         (product) => product.inStock !== false
       );
@@ -105,9 +112,23 @@ export default function CustomerProducts() {
     );
   }
 
+  const handleAddToCart = (product: FirebaseProduct) => {
+  if (product.inStock === false) {
+    Alert.alert("Out of Stock", "This product is currently unavailable.");
+    return;
+  }
+
+  addToCart(product);
+
+  Alert.alert(
+    "Added to Cart",
+    `${product.name} has been added to your cart.`
+  );
+};
+
   return (
     <View style={styles.container}>
-      {/* HEADER */}
+      
       <View style={styles.header}>
         <View>
           <Text style={styles.logo}>🎵 MelodyMart</Text>
@@ -117,16 +138,27 @@ export default function CustomerProducts() {
           </Text>
         </View>
 
-        <Pressable style={styles.cartButton}>
-          <ShoppingCart size={22} color="#FFFFFF" />
-        </Pressable>
+        <Pressable
+             style={styles.cartButton}
+             onPress={() => router.push("/cart")}
+              >
+             <ShoppingCart size={22} color="#FFFFFF" />
+
+               {cartCount > 0 && (
+              <View style={styles.cartBadge}>
+                 <Text style={styles.cartBadgeText}>
+               {cartCount}
+             </Text>
+            </View>
+           )}
+         </Pressable>
       </View>
 
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
       >
-        {/* PAGE TITLE */}
+        
         <Text style={styles.pageTitle}>
           Browse Products
         </Text>
@@ -136,7 +168,7 @@ export default function CustomerProducts() {
           and accessories.
         </Text>
 
-        {/* SEARCH */}
+       
         <View style={styles.searchContainer}>
           <Search size={20} color="#64748B" />
 
@@ -149,7 +181,7 @@ export default function CustomerProducts() {
           />
         </View>
 
-        {/* CATEGORIES */}
+        
         <Text style={styles.sectionTitle}>
           Categories
         </Text>
@@ -184,14 +216,14 @@ export default function CustomerProducts() {
           })}
         </ScrollView>
 
-        {/* PRODUCT COUNT */}
+        
         <View style={styles.resultRow}>
           <Text style={styles.resultText}>
             {filteredProducts.length} Products
           </Text>
         </View>
 
-        {/* PRODUCTS */}
+        
         {filteredProducts.length === 0 ? (
           <View style={styles.emptyContainer}>
             <Package size={50} color="#94A3B8" />
@@ -211,7 +243,7 @@ export default function CustomerProducts() {
                 key={product.id}
                 style={styles.productCard}
               >
-                {/* PRODUCT IMAGE */}
+                
                 {product.imageUrl ? (
                   <Image
                     source={{
@@ -228,7 +260,7 @@ export default function CustomerProducts() {
                   </View>
                 )}
 
-                {/* PRODUCT INFO */}
+                
                 <View style={styles.productInfo}>
                   <Text style={styles.productCategory}>
                     {product.category}
@@ -266,20 +298,33 @@ export default function CustomerProducts() {
                     ● In Stock
                   </Text>
 
-                  <Pressable
-                    style={styles.viewButton}
-                    onPress={() =>
+                 
+              <Pressable
+              style={styles.addToCartButton}
+              onPress={() => handleAddToCart(product)}
+              disabled={product.inStock === false}
+                >
+              <ShoppingCart size={18} color="#FFFFFF" />
+
+              <Text style={styles.addToCartText}>
+               Add to Cart
+              </Text>
+             </Pressable>
+
+            
+                   <Pressable
+                      style={styles.viewButton}
+                      onPress={() =>
                       Alert.alert(
-                        product.name,
-                        product.description ||
-                          "Product details"
-                      )
-                    }
-                  >
-                    <Text style={styles.viewButtonText}>
-                      View Product
-                    </Text>
-                  </Pressable>
+                      product.name,
+                      product.description || "Product details"
+                  )
+                 }
+                >
+               <Text style={styles.viewButtonText}>
+                  View Product
+                  </Text>
+                </Pressable>
                 </View>
               </View>
             ))}
@@ -331,14 +376,52 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
 
+  addToCartButton: {
+  backgroundColor: "#14284D",
+  borderRadius: 10,
+  paddingVertical: 12,
+  alignItems: "center",
+  justifyContent: "center",
+  flexDirection: "row",
+  gap: 8,
+  marginTop: 14,
+},
+
+addToCartText: {
+  color: "#FFFFFF",
+  fontSize: 14,
+  fontWeight: "800",
+},
+
+cartBadge: {
+  position: "absolute",
+  top: -5,
+  right: -5,
+  backgroundColor: "#EF4444",
+  minWidth: 19,
+  height: 19,
+  borderRadius: 10,
+  justifyContent: "center",
+  alignItems: "center",
+  paddingHorizontal: 4,
+},
+
+cartBadgeText: {
+  color: "#FFFFFF",
+  fontSize: 10,
+  fontWeight: "bold",
+},
+
   cartButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: "#2376C9",
-    justifyContent: "center",
-    alignItems: "center",
-  },
+  width: 44,
+  height: 44,
+  borderRadius: 22,
+  backgroundColor: "#2376C9",
+  justifyContent: "center",
+  alignItems: "center",
+  position: "relative",
+},
+
 
   content: {
     padding: 20,
