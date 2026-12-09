@@ -20,7 +20,7 @@ export default function AdminProductsScreen() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Load products from Firestore
+  
   const loadProducts = async () => {
     try {
       setLoading(true);
@@ -40,7 +40,7 @@ export default function AdminProductsScreen() {
     loadProducts();
   }, []);
 
-  // Add a product
+  
   const handleCreate = async (
     product: Omit<Product, "id">
   ): Promise<Product> => {
@@ -49,7 +49,7 @@ export default function AdminProductsScreen() {
     return newProduct;
   };
 
-  // Update a product
+  
   const handleUpdate = async (
     id: string,
     product: Partial<Omit<Product, "id">>
@@ -57,7 +57,7 @@ export default function AdminProductsScreen() {
     await updateProduct(id, product);
   };
 
-  // Delete a product
+  
   const handleDelete = async (id: string): Promise<void> => {
     await deleteProduct(id);
   };

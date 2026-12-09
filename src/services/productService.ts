@@ -15,7 +15,7 @@ import {
 import { db } from "../firebase/config.native";
 import type { Product } from "../components/HomePage";
 
-// Firestore product includes the same fields as the app's Product type.
+
 export type FirebaseProduct = Product & {
   createdAt?: Timestamp;
   updatedAt?: Timestamp;
@@ -23,7 +23,7 @@ export type FirebaseProduct = Product & {
 
 const productsCollection = collection(db, "products");
 
-// GET ALL PRODUCTS
+
 export const getProducts = async (): Promise<FirebaseProduct[]> => {
   const productsQuery = query(
     productsCollection,
@@ -38,7 +38,7 @@ export const getProducts = async (): Promise<FirebaseProduct[]> => {
   })) as FirebaseProduct[];
 };
 
-// GET ONE PRODUCT
+
 export const getProductById = async (
   id: string
 ): Promise<FirebaseProduct | null> => {
@@ -55,7 +55,7 @@ export const getProductById = async (
   } as FirebaseProduct;
 };
 
-// CREATE PRODUCT
+
 export const createProduct = async (
   product: Omit<Product, "id">
 ): Promise<FirebaseProduct> => {
@@ -71,7 +71,7 @@ export const createProduct = async (
   };
 };
 
-// UPDATE PRODUCT
+
 export const updateProduct = async (
   id: string,
   product: Partial<Omit<Product, "id">>
@@ -84,7 +84,7 @@ export const updateProduct = async (
   });
 };
 
-// DELETE PRODUCT
+
 export const deleteProduct = async (id: string): Promise<void> => {
   const productRef = doc(db, "products", id);
   await deleteDoc(productRef);

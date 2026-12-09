@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1090078883353",
+    "project_id": "melodymart-4da3f",
+    "storage_bucket": "melodymart-4da3f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1090078883353:android:472b0ff873715644c6b488",
+        "android_client_info": {
+          "package_name": "com.sethaka.melodymart"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDvh52XB8JOrCFOGzGCQs5bo6CKNfTXEF4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

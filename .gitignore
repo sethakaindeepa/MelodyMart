@@ -42,3 +42,4 @@ example
 /ios
 /android
 .env
+firebase-service-account.json

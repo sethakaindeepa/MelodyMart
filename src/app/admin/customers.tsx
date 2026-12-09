@@ -95,7 +95,7 @@ export default function AdminCustomersScreen() {
   return (
     <View style={styles.container}>
 
-      {/* Header */}
+     
       <View style={styles.header}>
         <View>
           <Text style={styles.title}>
@@ -115,7 +115,7 @@ export default function AdminCustomersScreen() {
         </Pressable>
       </View>
 
-      {/* Customer Count */}
+      
       <View style={styles.countCard}>
         <View style={styles.countIcon}>
           <Users size={25} color="#2376C9" />
@@ -132,7 +132,7 @@ export default function AdminCustomersScreen() {
         </View>
       </View>
 
-      {/* Search */}
+      
       <View style={styles.searchContainer}>
         <Search size={20} color="#64748B" />
 
@@ -145,7 +145,7 @@ export default function AdminCustomersScreen() {
         />
       </View>
 
-      {/* Customer List */}
+      
       <ScrollView
         showsVerticalScrollIndicator={false}
         refreshControl={
@@ -178,14 +178,14 @@ export default function AdminCustomersScreen() {
               key={customer.uid}
               style={styles.customerCard}
             >
-              {/* Customer Avatar */}
+              
               <View style={styles.avatar}>
                 <Text style={styles.avatarText}>
                   {customer.name.charAt(0).toUpperCase()}
                 </Text>
               </View>
 
-              {/* Customer Details */}
+              
               <View style={styles.customerInfo}>
                 <Text style={styles.customerName}>
                   {customer.name}

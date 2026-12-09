@@ -1,5 +1,5 @@
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   launchImageLibraryAsync,
   requestMediaLibraryPermissionsAsync,
@@ -23,14 +23,12 @@ import {
 } from "react-native";
 
 import {
-  SAMPLE_PRODUCTS,
+  
   type Category,
   type Product,
 } from "./HomePage";
 
-/* -------------------------------------------------------
-   Types
-------------------------------------------------------- */
+
 
 export type NewProduct = Omit<Product, "id">;
 
@@ -90,9 +88,7 @@ const EMPTY_FORM: ProductFormValues = {
   inStock: true,
 };
 
-/* -------------------------------------------------------
-   Helper Functions
-------------------------------------------------------- */
+
 
 const formatPrice = (
   price: number,
@@ -101,14 +97,12 @@ const formatPrice = (
   return `${currency} ${price.toLocaleString("en-LK")}`;
 };
 
-/* -------------------------------------------------------
-   Products Page
-------------------------------------------------------- */
+
 
 const ProductsPage: React.FC<ProductsPageProps> = ({
   shopName = "MelodyMart",
   currency = "Rs.",
-  initialProducts = SAMPLE_PRODUCTS,
+  initialProducts = [],
   onCreate,
   onUpdate,
   onDelete,
@@ -145,9 +139,10 @@ const ProductsPage: React.FC<ProductsPageProps> = ({
     Partial<Record<keyof ProductFormValues, string>>
   >({});
 
-  /* -----------------------------------------------------
-     Filtering and Sorting
-  ----------------------------------------------------- */
+  useEffect(() => {
+  setProducts(initialProducts);
+}, [initialProducts]);
+  
 
   const filteredProducts = useMemo(() => {
     let result = [...products];
@@ -188,9 +183,7 @@ const ProductsPage: React.FC<ProductsPageProps> = ({
     return result;
   }, [products, search, selectedCategory, sortOption]);
 
-  /* -----------------------------------------------------
-     Pagination
-  ----------------------------------------------------- */
+  
 
   const totalPages = Math.max(
     1,
@@ -204,9 +197,7 @@ const ProductsPage: React.FC<ProductsPageProps> = ({
     safePage * ITEMS_PER_PAGE
   );
 
-  /* -----------------------------------------------------
-     Form Helpers
-  ----------------------------------------------------- */
+  
 
   const updateField = <K extends keyof ProductFormValues>(
     key: K,
@@ -287,9 +278,7 @@ const ProductsPage: React.FC<ProductsPageProps> = ({
     setErrors({});
   };
 
-  /* -----------------------------------------------------
-     Validation
-  ----------------------------------------------------- */
+  
 
   const validateForm = () => {
     const newErrors: Partial<
@@ -324,9 +313,7 @@ const ProductsPage: React.FC<ProductsPageProps> = ({
     return Object.keys(newErrors).length === 0;
   };
 
-  /* -----------------------------------------------------
-     Create / Update Product
-  ----------------------------------------------------- */
+  
 
   
 const saveProduct = async () => {
@@ -335,14 +322,14 @@ const saveProduct = async () => {
   try {
     setBusy(true);
 
-    // Upload a newly selected image to Supabase
+    
     let imageUrl = formValues.imageUrl.trim() || undefined;
 
     if (selectedImage) {
       imageUrl = await uploadProductImage(selectedImage);
     }
 
-    // Prepare product information for Firestore
+   
     const productData: NewProduct = {
       name: formValues.name.trim(),
       description: formValues.description.trim(),
@@ -408,9 +395,7 @@ const saveProduct = async () => {
 };
 
 
-  /* -----------------------------------------------------
-     Delete Product
-  ----------------------------------------------------- */
+  
 
   const deleteProduct = (product: Product) => {
     Alert.alert(
@@ -457,9 +442,7 @@ const saveProduct = async () => {
     );
   };
 
-  /* -----------------------------------------------------
-     Stock Toggle
-  ----------------------------------------------------- */
+  
 
   const toggleStock = async (product: Product) => {
     const newStockStatus = !product.inStock;
@@ -486,9 +469,7 @@ const saveProduct = async () => {
     }
   };
 
-  /* -----------------------------------------------------
-     Product Card
-  ----------------------------------------------------- */
+  
 
   const renderProduct = (product: Product) => (
     <View key={product.id} style={styles.productCard}>
@@ -590,9 +571,7 @@ const saveProduct = async () => {
     </View>
   );
 
-  /* -----------------------------------------------------
-     Product Form Input
-  ----------------------------------------------------- */
+  
 
   const renderInput = (
     key: "name" | "price" | "oldPrice" | "imageUrl",
@@ -628,9 +607,7 @@ const saveProduct = async () => {
     </View>
   );
 
-  /* -----------------------------------------------------
-     Main UI
-  ----------------------------------------------------- */
+  
 
   return (
     <View style={styles.container}>
@@ -638,7 +615,7 @@ const saveProduct = async () => {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* Header */}
+        
 
         <View style={styles.header}>
           <View>
@@ -661,7 +638,7 @@ const saveProduct = async () => {
           </Pressable>
         </View>
 
-        {/* Page Heading */}
+       
 
         <View style={styles.headingSection}>
           <Text style={styles.pageTitle}>
@@ -674,7 +651,7 @@ const saveProduct = async () => {
           </Text>
         </View>
 
-        {/* Search */}
+        
 
         <TextInput
           style={styles.searchInput}
@@ -687,7 +664,7 @@ const saveProduct = async () => {
           }}
         />
 
-        {/* Categories */}
+        
 
         <Text style={styles.sectionTitle}>
           Categories
@@ -726,7 +703,7 @@ const saveProduct = async () => {
           )}
         </ScrollView>
 
-        {/* Sorting */}
+      
 
         <View style={styles.sortHeader}>
           <Text style={styles.sectionTitle}>
@@ -770,7 +747,7 @@ const saveProduct = async () => {
           ))}
         </ScrollView>
 
-        {/* Product List */}
+        
 
         {paginatedProducts.length > 0 ? (
           <View style={styles.productGrid}>
@@ -790,7 +767,7 @@ const saveProduct = async () => {
           </View>
         )}
 
-        {/* Pagination */}
+        
 
         {filteredProducts.length > ITEMS_PER_PAGE && (
           <View style={styles.pagination}>
@@ -833,7 +810,7 @@ const saveProduct = async () => {
           </View>
         )}
 
-        {/* Footer */}
+        
 
         <View style={styles.footer}>
           <Text style={styles.footerLogo}>
@@ -850,9 +827,7 @@ const saveProduct = async () => {
         </View>
       </ScrollView>
 
-      {/* -------------------------------------------------
-         Create / Edit Modal
-      ------------------------------------------------- */}
+      
 
       <Modal
         visible={
@@ -900,7 +875,7 @@ const saveProduct = async () => {
                 "numeric"
               )}
 
-              {/* Product Image Upload */}
+              
 
 <View style={styles.inputGroup}>
   <Text style={styles.inputLabel}>
@@ -934,7 +909,7 @@ const saveProduct = async () => {
   </Text>
 </View>
 
-              {/* Description */}
+              
 
               <View style={styles.inputGroup}>
                 <Text style={styles.inputLabel}>
@@ -958,7 +933,7 @@ const saveProduct = async () => {
                 />
               </View>
 
-              {/* Category */}
+              
 
               <Text style={styles.inputLabel}>
                 Category
@@ -991,7 +966,7 @@ const saveProduct = async () => {
                 ))}
               </View>
 
-              {/* Stock */}
+              
 
               <Pressable
                 style={styles.stockCheckbox}
@@ -1012,7 +987,7 @@ const saveProduct = async () => {
                 </Text>
               </Pressable>
 
-              {/* Save */}
+             
 
               <Pressable
                 style={[
@@ -1047,9 +1022,7 @@ const saveProduct = async () => {
         </KeyboardAvoidingView>
       </Modal>
 
-      {/* -------------------------------------------------
-         Product Details Modal
-      ------------------------------------------------- */}
+      
 
       <Modal
         visible={modalMode === "view"}
@@ -1162,9 +1135,7 @@ const saveProduct = async () => {
 
 export default ProductsPage;
 
-/* -------------------------------------------------------
-   Styles
-------------------------------------------------------- */
+
 
 const styles = StyleSheet.create({
   container: {

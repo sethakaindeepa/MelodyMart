@@ -14,6 +14,7 @@ import {
 } from "firebase/firestore";
 
 import { auth, db } from "../firebase/config.native";
+import { registerForPushNotifications } from "./notificationService";
 
 export interface User {
   uid: string;
@@ -71,7 +72,6 @@ export const loginUser = async (
 
   const firebaseUser = userCredential.user;
 
-  
   const userDoc = await getDoc(
     doc(db, "users", firebaseUser.uid)
   );
@@ -91,6 +91,18 @@ export const loginUser = async (
     throw new Error("Invalid user role.");
   }
 
+  
+  if (userData.role === "CUSTOMER") {
+    try {
+      await registerForPushNotifications();
+    } catch (error) {
+      console.warn(
+        "Push notification registration failed:",
+        error
+      );
+    }
+  }
+
   return {
     uid: firebaseUser.uid,
     name: userData.name,
@@ -98,7 +110,6 @@ export const loginUser = async (
     role: userData.role as User["role"],
   };
 };
-
 
 export const logoutUser = async () => {
   await signOut(auth);
