@@ -7,7 +7,7 @@ export async function uploadProductImage(
   fileName: string
 ): Promise<string> {
   try {
-    // Convert the local image URI into an ArrayBuffer
+    
     const response = await fetch(uri);
     const arrayBuffer = await response.arrayBuffer();
 
@@ -24,7 +24,7 @@ export async function uploadProductImage(
       throw error;
     }
 
-    // Get the public URL
+   
     const { data } = supabase.storage
       .from(BUCKET_NAME)
       .getPublicUrl(filePath);

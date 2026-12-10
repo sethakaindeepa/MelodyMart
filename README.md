@@ -1,56 +1,113 @@
-# Welcome to your Expo app 👋
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+# 🎵 MelodyMart – Musical Instrument Shopping App
 
-## Get started
+## 📌 Project Overview
 
-1. Install dependencies
+MelodyMart is a mobile-based musical instrument shopping application developed using React Native and Expo. The application allows customers to explore musical instruments, browse products, manage shopping activities, and place orders.
 
-   ```bash
-   npm install
-   ```
+The system also provides an administrative dashboard to manage products, orders, customers, and sales reports.
 
-2. Start the app
+## ✨ Main Features
 
-   ```bash
-   npx expo start
-   ```
+### 👤 Customer Features
+- Customer registration and login
+- Browse musical instruments
+- Search and filter products
+- View product details
+- Add products to cart
+- Manage wishlist
+- Place orders
+- View order history
+- Receive order status notifications
 
-In the output, you'll find options to open the app in a
+### 🛠️ Admin Features
+- Admin authentication
+- Manage products (Add, View, Update, Delete)
+- Upload product images
+- Manage customer orders
+- Update order statuses
+- View sales reports
+- Monitor business activities
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## 💻 Technologies Used
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+| Technology | Purpose |
+|---|---|
+| React Native | Mobile application development |
+| Expo | Development and build platform |
+| TypeScript | Application programming |
+| Firebase Authentication | User authentication |
+| Firebase Firestore | Database management |
+| Supabase Storage | Product image storage |
+| Expo Router | Application navigation |
 
-## Get a fresh project
+## 📂 Project Structure
 
-When you're ready, run:
+```text
+src/
+├── app/
+├── components/
+├── services/
+├── firebase/
+└── supabase/
 
-```bash
-npm run reset-project
+assets/
+docs/
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## ⚙️ Installation and Setup
 
-### Other setup steps
+### 1. Clone the repository
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```bash
+git clone https://github.com/sethakaindeepa/MelodyMart
+```
 
-## Learn more
+### 2. Navigate to the project
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+cd my-app
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+### 3. Install dependencies
 
-## Join the community
+```bash
+npm install
+```
 
-Join our community of developers creating universal apps.
+### 4. Configure Firebase and Supabase
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+I have already added firebase and supabase configurations in the firebase and supabase folders simultaneously.
+
+### 5. Start the application
+
+```bash
+npx expo start
+```
+
+Scan the QR code using Expo Go to run the application.
+
+## 📱 Application Screenshots
+
+Add application screenshots in the `docs/screenshots/` directory.
+
+## 📚 Documentation
+
+Detailed documentation is available in the `docs/` directory.
+
+- System Architecture
+- Database Documentation
+- User Guide
+- Installation Guide
+
+## 👨‍💻 Developer
+
+**Name:** Sethaka Indeepa
+
+**Project:** MelodyMart
+
+**Module:** Advanced Mobile Application Development
+
+## 📄 License
+
+This project was developed for academic purposes.
